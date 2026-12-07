@@ -1644,6 +1644,7 @@
         <div class="collage-stage">
           <div class="collage-piece piece-top-center">
             <img
+              id="collageImg1"
               src="https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&w=600&q=80"
               onerror="this.src='https://placehold.co/400x400/a4bcd4/480a0b?text=Detalle'"
               alt="Textura metálica y cuero Cafiore"
@@ -1667,6 +1668,7 @@
 
           <div class="collage-piece piece-center-overlap">
             <img
+              id="collageImg2"
               src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=750&q=85"
               onerror="this.src='https://placehold.co/500x450/eae4D8/480a0b?text=Cafiore'"
               alt="Modelo destacado Cafiore"
@@ -1679,6 +1681,7 @@
 
           <div class="collage-piece piece-bottom-accent">
             <img
+              id="collageImg3"
               src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80"
               onerror="this.src='https://placehold.co/300x300/a4bcd4/480a0b?text=Herraje'"
               alt="Detalle de herraje Cafiore"
@@ -1699,7 +1702,6 @@
         <a href="#coleccion">Catálogo</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#" id="footerWaBtn">WhatsApp</a>
-        <button type="button" id="openAdminBtn" style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Admin</button>
       </div>
       <small>© Cafiore. Todos los derechos reservados.</small>
     </div>
@@ -1983,7 +1985,7 @@
 
     let PRODUCTOS_CAFIORE = [...PRODUCTOS_BASE];
     let productosFirebase = [];
-    let cicloOrbitalIniciado = false;
+    let cicloOrbitalTimer = null;
 
     const marqueeViewport = document.getElementById("marqueeViewport");
     const marqueeTrack = document.getElementById("marqueeTrack");
@@ -2059,27 +2061,50 @@
         .join("");
     }
 
+    function actualizarCollageConCarteras() {
+      const lista = productosFirebase.length > 0 ? productosFirebase : PRODUCTOS_CAFIORE;
+      if (!lista.length) return;
+      const img1 = document.getElementById("collageImg1");
+      const img2 = document.getElementById("collageImg2");
+      const img3 = document.getElementById("collageImg3");
+      if (img1) img1.src = lista[0 % lista.length].imagen;
+      if (img2) img2.src = lista[1 % lista.length].imagen;
+      if (img3) img3.src = lista[2 % lista.length].imagen;
+    }
+
     function iniciarCicloOrbital() {
       const slides = document.querySelectorAll(".orbit-bag-slide");
-      if (!slides.length || typeof gsap === "undefined") return;
+      if (!slides.length) return;
+
+      if (cicloOrbitalTimer) {
+        cicloOrbitalTimer.kill();
+        cicloOrbitalTimer = null;
+      }
+
+      if (typeof gsap === "undefined") {
+        slides[0].style.opacity = "1";
+        return;
+      }
 
       let actual = 0;
+      slides.forEach((s) => gsap.set(s, { x: -140, opacity: 0, scale: 0.9 }));
 
       function pasarSiguiente() {
         const slide = slides[actual];
         gsap.killTweensOf(slide);
-        gsap.set(slide, { x: -130, opacity: 0, scale: 0.88 });
+        gsap.set(slide, { x: -140, opacity: 0, scale: 0.9 });
 
-        const tl = gsap.timeline({
+        cicloOrbitalTimer = gsap.timeline({
           onComplete: () => {
             actual = (actual + 1) % slides.length;
             pasarSiguiente();
           }
         });
 
-        tl.to(slide, { x: 0, opacity: 1, scale: 1, duration: 1.05, ease: "power3.out" })
-          .to(slide, { x: 16, duration: 1.8, ease: "none" })
-          .to(slide, { x: 135, opacity: 0, scale: 0.9, duration: 0.95, ease: "power2.in" });
+        cicloOrbitalTimer
+          .to(slide, { x: 0, opacity: 1, scale: 1, duration: 2.1, ease: "power2.out" })
+          .to(slide, { x: 14, duration: 2.8, ease: "none" })
+          .to(slide, { x: 145, opacity: 0, scale: 0.92, duration: 2.1, ease: "power2.in" });
       }
 
       pasarSiguiente();
@@ -2239,8 +2264,6 @@
           .from(".hero-orbit-stage", { scale: 0.88, opacity: 0, duration: 0.9, clearProps: "all" }, "-=0.65")
           .from(".hero-floating-tag", { scale: 0.8, opacity: 0, duration: 0.5, clearProps: "all" }, "-=0.4")
           .from(".hero-bottom-row > *", { y: 20, opacity: 0, duration: 0.65, stagger: 0.12, clearProps: "all" }, "-=0.45");
-
-        iniciarCicloOrbital();
 
         if (typeof ScrollTrigger !== "undefined") {
           // Progreso superior de scroll
@@ -2502,10 +2525,8 @@
         }));
         PRODUCTOS_CAFIORE = productosFirebase.length > 0 ? productosFirebase : [...PRODUCTOS_BASE];
         renderOrbitBags();
-        if (!cicloOrbitalIniciado) {
-          iniciarCicloOrbital();
-          cicloOrbitalIniciado = true;
-        }
+        iniciarCicloOrbital();
+        actualizarCollageConCarteras();
         renderProductos();
         renderAdminLista();
       },
@@ -2531,9 +2552,9 @@
       () => {}
     );
 
-    // LÓGICA DEL PANEL ADMIN CAFIORE
+    // LÓGICA DEL PANEL ADMIN CAFIORE (ACCESO OCULTO: 5 CLICS RÁPIDOS EN EL LOGO)
     const adminModal = document.getElementById("adminModal");
-    const openAdminBtn = document.getElementById("openAdminBtn");
+    const brandLogoBtn = document.querySelector(".brand-logo");
     const closeAdminBtn = document.getElementById("closeAdminBtn");
     const adminLoginView = document.getElementById("adminLoginView");
     const adminDashboardView = document.getElementById("adminDashboardView");
@@ -2545,10 +2566,25 @@
     const uploadVideoBtn = document.getElementById("uploadVideoBtn");
     const adminProductsList = document.getElementById("adminProductsList");
 
-    openAdminBtn.addEventListener("click", () => {
-      adminModal.classList.add("open");
-      adminModal.setAttribute("aria-hidden", "false");
-    });
+    let clicsLogo = 0;
+    let timerClicsLogo = null;
+
+    if (brandLogoBtn) {
+      brandLogoBtn.addEventListener("click", (e) => {
+        clicsLogo += 1;
+        clearTimeout(timerClicsLogo);
+        if (clicsLogo >= 5) {
+          e.preventDefault();
+          clicsLogo = 0;
+          adminModal.classList.add("open");
+          adminModal.setAttribute("aria-hidden", "false");
+          return;
+        }
+        timerClicsLogo = setTimeout(() => {
+          clicsLogo = 0;
+        }, 1600);
+      });
+    }
 
     closeAdminBtn.addEventListener("click", () => {
       adminModal.classList.remove("open");
@@ -2724,12 +2760,13 @@
 
     renderMarqueeSuperior();
     renderOrbitBags();
+    actualizarCollageConCarteras();
     renderFiltrosMarca();
     renderProductos();
     actualizarCarritoUI();
     window.addEventListener("load", () => {
       iniciarGSAP();
-      cicloOrbitalIniciado = true;
+      iniciarCicloOrbital();
     });
   </script>
 </body>
