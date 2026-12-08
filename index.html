@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CAFIORE — Carteras &amp; Accesorios</title>
+  <link rel="icon" type="image/png" id="dynamicFavicon" href="favicon.png" />
+  <link rel="apple-touch-icon" id="dynamicAppleIcon" href="favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -152,88 +154,6 @@
       align-items: center;
       gap: 10px;
       font-size: 0.74rem;
-      color: var(--wine-deep);
-    }
-
-    .social-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--wine);
-      color: var(--white);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-    }
-
-    .social-meta span {
-      display: block;
-      font-weight: 600;
-      line-height: 1.15;
-    }
-
-    .social-meta small {
-      font-size: 0.65rem;
-      color: var(--wine);
-      opacity: 0.85;
-    }
-
-    .brand-logo {
-      font-family: var(--font-serif);
-      font-size: 2.55rem;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      color: var(--wine);
-      text-transform: lowercase;
-      line-height: 1;
-    }
-
-    .nav-actions {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 22px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--wine-deep);
-    }
-
-    .nav-actions a:hover {
-      color: var(--white);
-    }
-
-    .nav-icon-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--wine-deep);
-      padding: 6px 10px;
-      border-radius: 999px;
-      transition: background var(--transition), color var(--transition);
-    }
-
-    .nav-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.45);
-    }
-
-    .nav-inner {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      height: 74px;
-    }
-
-    .nav-social {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.74rem;
       color: var(--ink);
     }
 
@@ -262,6 +182,9 @@
     }
 
     .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-family: var(--font-serif);
       font-size: 2.55rem;
       font-weight: 600;
@@ -269,13 +192,23 @@
       color: var(--wine);
       text-transform: lowercase;
       line-height: 1;
+      height: 52px;
+      cursor: pointer;
+    }
+
+    .brand-logo img {
+      height: 100%;
+      width: auto;
+      max-width: min(210px, 46vw);
+      object-fit: contain;
+      display: block;
     }
 
     .nav-actions {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.07em;
@@ -285,6 +218,24 @@
 
     .nav-actions a:hover {
       color: var(--wine);
+    }
+
+    .nav-ig-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(72, 10, 11, 0.25);
+      color: var(--wine);
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+
+    .nav-ig-btn:hover {
+      background: var(--wine);
+      color: var(--white) !important;
+      transform: translateY(-1px);
     }
 
     .nav-icon-btn {
@@ -412,56 +363,56 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
+      justify-content: flex-start;
+      padding: 16px 20px 34px;
       text-align: center;
       opacity: 0;
       cursor: pointer;
     }
 
     .orbit-bag-slide img {
-      width: 158px;
-      height: 158px;
+      width: 164px;
+      height: 164px;
       object-fit: contain;
       object-position: center;
       background: transparent;
       border-radius: 0;
       box-shadow: none;
       filter: drop-shadow(0 12px 16px rgba(72, 10, 11, 0.18));
-      margin-bottom: 8px;
+      margin-bottom: 2px;
       transition: transform 0.4s ease;
     }
 
     .orbit-bag-caption {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--wine);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .orbit-bag-sub {
-      font-size: 0.64rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink);
       margin-top: 2px;
     }
 
     .hero-floating-tag {
       position: absolute;
-      bottom: 24px;
+      bottom: 8px;
       right: 6px;
       z-index: 3;
       background: var(--white);
       border: 1px solid rgba(72, 10, 11, 0.16);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 7px 14px;
       box-shadow: 0 12px 26px rgba(72, 10, 11, 0.14);
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -501,7 +452,7 @@
       color: var(--muted);
     }
 
-    /* BOTÓN PÍLDORA + CÍRCULO SEPARADO (FIRMA VISUAL DE LA REFERENCIA) */
+    /* BOTÓN PÍLDORA + CÍRCULO SEPARADO */
     .chic-cta-group {
       display: inline-flex;
       align-items: center;
@@ -748,8 +699,8 @@
       border-radius: 16px;
       overflow: hidden;
       aspect-ratio: 1 / 1;
-      background: #f5f2ed;
-      padding: 20px;
+      background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f5f2ed 100%);
+      padding: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -758,12 +709,12 @@
     }
 
     .chic-card-media img {
-      width: 86%;
-      height: 86%;
+      width: 96%;
+      height: 96%;
       object-fit: contain;
       object-position: center;
-      mix-blend-mode: multiply;
-      filter: contrast(1.08) brightness(1.06);
+      background: transparent;
+      filter: drop-shadow(0 12px 16px rgba(72, 10, 11, 0.14));
       transition: transform 0.5s ease;
     }
 
@@ -848,7 +799,7 @@
       border-color: var(--wine);
     }
 
-    /* SECCIÓN EDITORIAL CON COLLAGE SUPERPUESTO COMO LA REFERENCIA */
+    /* SECCIÓN EDITORIAL CON COLLAGE SUPERPUESTO */
     .editorial-section {
       background: var(--white);
       padding: 72px 0 90px;
@@ -910,7 +861,7 @@
       margin-top: 10px;
     }
 
-    /* COLLAGE SUPERPUESTO DE 4 PIEZAS */
+    /* COLLAGE SUPERPUESTO DE PIEZAS */
     .collage-stage {
       position: relative;
       height: 520px;
@@ -922,12 +873,15 @@
       overflow: hidden;
       box-shadow: 0 20px 44px rgba(72, 10, 11, 0.14);
       background: var(--card-stone);
+      border-radius: 18px;
     }
 
     .collage-piece img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 12px;
+      filter: drop-shadow(0 8px 14px rgba(72, 10, 11, 0.14));
     }
 
     .piece-top-center {
@@ -1053,7 +1007,7 @@
       letter-spacing: 0.06em;
     }
 
-    /* BUSCADOR RÁPIDO EN MODAL O BARRA */
+    /* BUSCADOR RÁPIDO */
     .search-drawer {
       background: var(--white);
       border-bottom: 1px solid var(--border-light);
@@ -1122,8 +1076,10 @@
 
     .modal-product-grid img {
       width: 100%;
-      aspect-ratio: 4 / 4.3;
-      object-fit: cover;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      padding: 18px;
+      background: var(--card-stone);
       border-radius: 18px;
     }
 
@@ -1214,7 +1170,7 @@
     .cart-item img {
       width: 56px;
       height: 62px;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 10px;
     }
 
@@ -1340,7 +1296,7 @@
       width: 48px;
       height: 52px;
       border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
     }
 
     .admin-list-meta {
@@ -1386,8 +1342,16 @@
 
     @media (max-width: 640px) {
       .nav-social,
-      .nav-actions a {
+      .nav-actions a:not(.nav-ig-btn) {
         display: none;
+      }
+
+      .nav-inner {
+        grid-template-columns: 1fr auto;
+      }
+
+      .brand-logo {
+        height: 44px;
       }
 
       .nav-inner {
@@ -1454,13 +1418,6 @@
         flex: none;
       }
 
-      .mobile-carousel-controls {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-      }
-
       .side-nav-arrow {
         display: none;
       }
@@ -1487,7 +1444,7 @@
 
       .hero-floating-tag {
         right: 8px;
-        bottom: 12px;
+        bottom: -6px;
       }
 
       .hero-bottom-row {
@@ -1512,20 +1469,34 @@
   <header class="navbar">
     <div class="container nav-inner">
       <div class="nav-social">
-        <span class="social-circle">C</span>
+        <a href="https://www.instagram.com/cafiore.ve?gwpx=MWJzeTRoaDNkd2NsbQ==" target="_blank" rel="noopener" class="social-circle" aria-label="Instagram Cafiore">C</a>
         <div class="social-meta">
-          <span>IG — @cafiore.oficial</span>
+          <a href="https://www.instagram.com/cafiore.ve?gwpx=MWJzeTRoaDNkd2NsbQ==" target="_blank" rel="noopener"><span>IG — @cafiore.ve</span></a>
           <small>carteras &amp; estilo</small>
         </div>
       </div>
 
-      <a href="#" class="brand-logo" aria-label="Cafiore Inicio">cafiore</a>
+      <a href="#" class="brand-logo" id="brandLogoBtn" aria-label="Cafiore Inicio">
+        <img id="brandLogoImg" src="cafiore.png" alt="cafiore" onerror="this.replaceWith(document.createTextNode('cafiore'))" />
+      </a>
 
       <nav class="nav-actions">
         <a href="#coleccion">Catálogo</a>
-        <a href="#nosotros">Nosotros</a>
         <a href="#contacto">Contacto</a>
-        <button type="button" class="nav-icon-btn" id="toggleSearchBtn" aria-label="Buscar">⌕</button>
+        <a
+          href="https://www.instagram.com/cafiore.ve?gwpx=MWJzeTRoaDNkd2NsbQ=="
+          target="_blank"
+          rel="noopener"
+          class="nav-ig-btn"
+          aria-label="Instagram Cafiore"
+          title="Instagram @cafiore.ve"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
         <button type="button" class="nav-icon-btn" id="openCartBtn" aria-label="Abrir bolsa">
           <span>👜</span>
           <span>(<span id="cartCount">0</span>)</span>
@@ -1533,13 +1504,6 @@
       </nav>
     </div>
   </header>
-
-  <!-- BUSCADOR DESPLEGABLE -->
-  <div class="search-drawer" id="searchDrawer">
-    <div class="container">
-      <input type="search" id="searchInput" placeholder="Buscar cartera por marca, nombre o color..." aria-label="Buscar cartera" />
-    </div>
-  </div>
 
   <!-- HERO PRINCIPAL BLANCO PURO -->
   <section class="hero">
@@ -1680,8 +1644,8 @@
               onerror="document.getElementById('videoFallbackMsg').style.display='flex'"
             ></video>
             <div id="videoFallbackMsg" style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--cream);color:var(--wine);font-size:0.78rem;font-weight:700;gap:8px;">
-              <span>VIDEO EN FORMATO IPHONE (HEVC)</span>
-              <small style="font-weight:500;color:var(--muted);">Expórtalo en CapCut o CloudConvert como MP4 (H.264) y súbelo como IMG_4934.mp4 a GitHub.</small>
+              <span>VIDEO EN FORMATO OSMO / IPHONE (HEVC)</span>
+              <small style="font-weight:500;color:var(--muted);">Expórtalo en CapCut o CloudConvert como MP4 (H.264) y súbelo como IMG_4934.mp4 a GitHub para verlo en PC y móvil.</small>
             </div>
             <span class="video-badge-pill"><span class="rec-dot"></span>CAFIORE OUTLET</span>
           </div>
@@ -1720,8 +1684,8 @@
       </div>
       <div class="footer-links">
         <a href="#coleccion">Catálogo</a>
-        <a href="#nosotros">Nosotros</a>
-        <a href="#" id="footerWaBtn">WhatsApp</a>
+        <a href="https://www.instagram.com/cafiore.ve?gwpx=MWJzeTRoaDNkd2NsbQ==" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/584246373485" target="_blank" rel="noopener" id="footerWaBtn">WhatsApp</a>
       </div>
       <small>© Cafiore. Todos los derechos reservados.</small>
     </div>
@@ -1904,7 +1868,81 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
 
-    const WHATSAPP_TELEFONO = "584120000000";
+    const WHATSAPP_TELEFONO = "584246373485";
+    const INSTAGRAM_URL = "https://www.instagram.com/cafiore.ve?gwpx=MWJzeTRoaDNkd2NsbQ==";
+
+    function autoRecortarBordesImagen(srcUrl, alCompletar, padPx = 2) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          if (!w || !h) return;
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          const { data } = ctx.getImageData(0, 0, w, h);
+
+          // Detectar si el fondo exterior es blanco sólido o transparente
+          const esquinaTransparente = data[3] < 20;
+          const esquinaBlanca = data[0] > 240 && data[1] > 240 && data[2] > 240;
+
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const a = data[i + 3];
+              let esVacio = a < 20;
+              if (!esVacio && !esquinaTransparente && esquinaBlanca) {
+                if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) {
+                  data[i + 3] = 0;
+                  esVacio = true;
+                }
+              }
+              if (!esVacio) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX > minX && maxY > minY) {
+            ctx.putImageData(new ImageData(data, w, h), 0, 0);
+            const sx = Math.max(0, minX - padPx);
+            const sy = Math.max(0, minY - padPx);
+            const sw = Math.min(w - sx, maxX - minX + padPx * 2);
+            const sh = Math.min(h - sy, maxY - minY + padPx * 2);
+            const out = document.createElement("canvas");
+            out.width = sw;
+            out.height = sh;
+            out.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            alCompletar(out.toDataURL("image/png"));
+          }
+        } catch (err) {
+          // Mantiene la imagen original si no se puede leer en canvas
+        }
+      };
+      img.src = srcUrl;
+    }
+
+    const brandLogoImgEl = document.getElementById("brandLogoImg");
+    if (brandLogoImgEl) {
+      autoRecortarBordesImagen("cafiore.png", (dataUrl) => {
+        brandLogoImgEl.src = dataUrl;
+      }, 2);
+    }
+
+    autoRecortarBordesImagen("favicon.png", (dataUrl) => {
+      const fav = document.getElementById("dynamicFavicon");
+      const appleFav = document.getElementById("dynamicAppleIcon");
+      if (fav) fav.href = dataUrl;
+      if (appleFav) appleFav.href = dataUrl;
+    }, 1);
 
     const MARCAS_CAFIORE = [
       "Tommy Hilfiger",
@@ -2002,10 +2040,11 @@
         imagen: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80"
       }
     ];
-
-    let PRODUCTOS_CAFIORE = [...PRODUCTOS_BASE];
+    let PRODUCTOS_CAFIORE = [];
     let productosFirebase = [];
+    let firebaseInicializado = false;
     let cicloOrbitalTimer = null;
+    const cacheSiluetasLimpias = new Map();
 
     const marqueeViewport = document.getElementById("marqueeViewport");
     const marqueeTrack = document.getElementById("marqueeTrack");
@@ -2020,9 +2059,6 @@
     const brandFilterBar = document.getElementById("brandFilterBar");
     const prevSlideBtn = document.getElementById("prevSlideBtn");
     const nextSlideBtn = document.getElementById("nextSlideBtn");
-    const toggleSearchBtn = document.getElementById("toggleSearchBtn");
-    const searchDrawer = document.getElementById("searchDrawer");
-    const searchInput = document.getElementById("searchInput");
     const productModal = document.getElementById("productModal");
     const modalBody = document.getElementById("modalBody");
     const closeModalBtn = document.getElementById("closeModalBtn");
@@ -2087,6 +2123,12 @@
     }
 
     function quitarFondoClaroEnVivo(imgEl, srcOriginal) {
+      if (!imgEl || !srcOriginal) return;
+      if (cacheSiluetasLimpias.has(srcOriginal)) {
+        imgEl.src = cacheSiluetasLimpias.get(srcOriginal);
+        return;
+      }
+
       const temp = new Image();
       temp.crossOrigin = "anonymous";
       temp.onload = () => {
@@ -2112,35 +2154,20 @@
             return r > 224 && g > 224 && b > 224 && (maxC - minC) < 22;
           };
 
-          for (let x = 0; x < w; x++) {
-            const top = x;
-            const bot = (h - 1) * w + x;
-            if (esFondo(top)) { visitado[top] = 1; cola.push(top); }
-            if (esFondo(bot)) { visitado[bot] = 1; cola.push(bot); }
-          }
-          for (let y = 0; y < h; y++) {
-            const left = y * w;
-            const right = y * w + (w - 1);
-            if (esFondo(left)) { visitado[left] = 1; cola.push(left); }
-            if (esFondo(right)) { visitado[right] = 1; cola.push(right); }
-          }
-
-          let ptr = 0;
-          while (ptr < cola.length) {
-            const curr = cola[ptr++];
-            data[curr * 4 + 3] = 0;
-            const cx = curr % w;
-            const cy = (curr - cx) / w;
-            if (cx > 0 && !visitado[curr - 1] && esFondo(curr - 1)) { visitado[curr - 1] = 1; cola.push(curr - 1); }
-            if (cx < w - 1 && !visitado[curr + 1] && esFondo(curr + 1)) { visitado[curr + 1] = 1; cola.push(curr + 1); }
-            if (cy > 0 && !visitado[curr - w] && esFondo(curr - w)) { visitado[curr - w] = 1; cola.push(curr - w); }
-            if (cy < h - 1 && !visitado[curr + w] && esFondo(curr + w)) { visitado[curr + w] = 1; cola.push(curr + w); }
+          // Limpiar tanto el fondo exterior como los huecos blancos cerrados dentro de las asas
+          const totalPx = w * h;
+          for (let i = 0; i < totalPx; i++) {
+            if (esFondo(i)) {
+              data[i * 4 + 3] = 0;
+            }
           }
 
           ctx.putImageData(imgData, 0, 0);
-          imgEl.src = canvas.toDataURL("image/png");
+          const limpio = canvas.toDataURL("image/png");
+          cacheSiluetasLimpias.set(srcOriginal, limpio);
+          imgEl.src = limpio;
         } catch (e) {
-          // Si una imagen externa bloquea CORS, conserva su imagen original
+          // Conserva la imagen original si no permite acceso CORS
         }
       };
       temp.src = srcOriginal;
@@ -2152,9 +2179,21 @@
       const img1 = document.getElementById("collageImg1");
       const img2 = document.getElementById("collageImg2");
       const img3 = document.getElementById("collageImg3");
-      if (img1) img1.src = lista[0 % lista.length].imagen;
-      if (img2) img2.src = lista[1 % lista.length].imagen;
-      if (img3) img3.src = lista[2 % lista.length].imagen;
+      if (img1) {
+        const src1 = lista[0 % lista.length].imagen;
+        img1.src = src1;
+        quitarFondoClaroEnVivo(img1, src1);
+      }
+      if (img2) {
+        const src2 = lista[1 % lista.length].imagen;
+        img2.src = src2;
+        quitarFondoClaroEnVivo(img2, src2);
+      }
+      if (img3) {
+        const src3 = lista[2 % lista.length].imagen;
+        img3.src = src3;
+        quitarFondoClaroEnVivo(img3, src3);
+      }
     }
 
     function iniciarCicloOrbital() {
@@ -2255,6 +2294,10 @@
     }
 
     function renderProductos() {
+      if (!firebaseInicializado) {
+        productsGrid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:42px 0;color:var(--cream);font-size:0.86rem;letter-spacing:0.06em;">Cargando colección Cafiore...</p>`;
+        return;
+      }
       const filtrados = obtenerFiltrados();
       const esMovil = window.innerWidth <= 640;
 
@@ -2276,7 +2319,7 @@
       }
 
       productsGrid.innerHTML = visibles
-        .map((prod) => {
+        .map((prod, idx) => {
           const esFav = favoritas.has(prod.id);
           return `
             <article class="chic-card">
@@ -2288,7 +2331,9 @@
                   aria-label="Favorita"
                 >${esFav ? "♥" : "♡"}</button>
                 <img
+                  id="cardImg-${idx}-${prod.id}"
                   src="${prod.imagen}"
+                  crossorigin="anonymous"
                   onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'"
                   alt="${prod.marca} ${prod.nombre}"
                   loading="lazy"
@@ -2309,6 +2354,11 @@
           `;
         })
         .join("");
+
+      visibles.forEach((prod, idx) => {
+        const imgEl = document.getElementById(`cardImg-${idx}-${prod.id}`);
+        if (imgEl) quitarFondoClaroEnVivo(imgEl, prod.imagen);
+      });
     }
 
     function iniciarGSAP() {
@@ -2318,7 +2368,6 @@
           gsap.registerPlugin(ScrollTrigger);
         }
 
-        // Cinta superior continua de marcas (pausa al pasar el cursor)
         const mitad = marqueeTrack.scrollWidth / 2;
         if (mitad > 0) {
           const marqueeTween = gsap.fromTo(
@@ -2332,7 +2381,6 @@
           marqueeViewport.addEventListener("touchend", () => marqueeTween.play(), { passive: true });
         }
 
-        // Rotación continua del sello orbital del Hero
         gsap.to(".hero-orbital-ring", {
           rotation: 360,
           duration: 34,
@@ -2340,7 +2388,6 @@
           repeat: -1
         });
 
-        // Entrada cinematográfica inicial del Hero (Opción 4)
         const heroIntro = gsap.timeline({ defaults: { ease: "power3.out" } });
         heroIntro
           .from(".hero-top-row > div", { y: -14, opacity: 0, duration: 0.65, stagger: 0.1, clearProps: "all" })
@@ -2351,14 +2398,12 @@
           .from(".hero-bottom-row > *", { y: 20, opacity: 0, duration: 0.65, stagger: 0.12, clearProps: "all" }, "-=0.45");
 
         if (typeof ScrollTrigger !== "undefined") {
-          // Progreso superior de scroll
           gsap.to("#scrollProgress", {
             scaleX: 1,
             ease: "none",
             scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.2 }
           });
 
-          // Separación horizontal de "TU" y "ESTILO" al hacer scroll
           gsap.to(".word-left", {
             xPercent: -14,
             ease: "none",
@@ -2371,7 +2416,6 @@
             scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.7 }
           });
 
-          // Flotación vertical inversa de la cartera protagonista
           gsap.fromTo(
             ".hero-bag-showcase",
             { y: 18 },
@@ -2382,7 +2426,6 @@
             }
           );
 
-          // Entrada de tarjetas en la franja oscura
           gsap.from(".chic-card", {
             y: 34,
             duration: 0.75,
@@ -2392,7 +2435,6 @@
             scrollTrigger: { trigger: ".collection-band", start: "top 82%", once: true }
           });
 
-          // Parallax escalonado en las 4 piezas del collage superpuesto
           gsap.fromTo(
             ".piece-top-center",
             { y: 24 },
@@ -2417,7 +2459,6 @@
             { y: -26, ease: "none", scrollTrigger: { trigger: ".editorial-section", start: "top bottom", end: "bottom top", scrub: 0.9 } }
           );
 
-          // Desplazamiento horizontal de la marca de agua "cafiore"
           gsap.fromTo(
             ".editorial-watermark",
             { x: -24 },
@@ -2435,7 +2476,7 @@
 
       modalBody.innerHTML = `
         <div class="modal-product-grid">
-          <img src="${prod.imagen}" onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
+          <img id="modalDetailImg" src="${prod.imagen}" crossorigin="anonymous" onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
           <div class="modal-info">
             <p class="chic-card-brand">${prod.marca}</p>
             <h3>${prod.nombre}</h3>
@@ -2454,6 +2495,9 @@
           </div>
         </div>
       `;
+
+      const detailImg = document.getElementById("modalDetailImg");
+      if (detailImg) quitarFondoClaroEnVivo(detailImg, prod.imagen);
 
       productModal.classList.add("open");
       productModal.setAttribute("aria-hidden", "false");
@@ -2554,20 +2598,6 @@
       }
     });
 
-    toggleSearchBtn.addEventListener("click", () => {
-      searchDrawer.classList.toggle("open");
-      if (searchDrawer.classList.contains("open")) {
-        searchInput.focus();
-      }
-    });
-
-    searchInput.addEventListener("input", (e) => {
-      busquedaActual = e.target.value;
-      verTodas = true;
-      toggleAllLabel.textContent = "VER CARRUSEL";
-      renderProductos();
-    });
-
     closeModalBtn.addEventListener("click", cerrarDetalle);
     productModal.addEventListener("click", (e) => {
       if (e.target === productModal) cerrarDetalle();
@@ -2590,7 +2620,6 @@
       window.open(`https://wa.me/${WHATSAPP_TELEFONO}`, "_blank", "noopener");
     });
 
-    // EXPONER FUNCIONES PARA LOS EVENTOS INLINE DEL HTML
     window.seleccionarMarca = seleccionarMarca;
     window.abrirDetalle = abrirDetalle;
     window.cerrarDetalle = cerrarDetalle;
@@ -2598,11 +2627,12 @@
     window.agregarAlCarrito = agregarAlCarrito;
     window.eliminarDelCarrito = eliminarDelCarrito;
 
-    // SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE (CARTERAS Y VIDEO)
+    // SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE
     const carterasColRef = collection(db, "carteras");
     onSnapshot(
       carterasColRef,
       (snapshot) => {
+        firebaseInicializado = true;
         productosFirebase = snapshot.docs.map((d) => ({
           id: d.id,
           esFirebase: true,
@@ -2616,6 +2646,12 @@
         renderAdminLista();
       },
       (error) => {
+        firebaseInicializado = true;
+        PRODUCTOS_CAFIORE = [...PRODUCTOS_BASE];
+        renderOrbitBags();
+        iniciarCicloOrbital();
+        actualizarCollageConCarteras();
+        renderProductos();
         console.warn("Cargando catálogo local mientras se configuran reglas de Firestore:", error.message);
       }
     );
@@ -2626,9 +2662,8 @@
       (docSnap) => {
         if (docSnap.exists() && docSnap.data().url) {
           const videoEl = document.getElementById("editorialLoopVideo");
-          const sourceEl = document.getElementById("editorialLoopSource");
-          if (videoEl && sourceEl && sourceEl.src !== docSnap.data().url) {
-            sourceEl.src = docSnap.data().url;
+          if (videoEl && videoEl.src !== docSnap.data().url) {
+            videoEl.src = docSnap.data().url;
             videoEl.load();
             videoEl.play().catch(() => {});
           }
@@ -2637,7 +2672,18 @@
       () => {}
     );
 
-    // LÓGICA DEL PANEL ADMIN CAFIORE (ACCESO OCULTO: 5 CLICS RÁPIDOS EN EL LOGO)
+    // VERIFICACIÓN DE CÓDEC DEL VIDEO EN PC (CHROMEA / EDGE)
+    const loopVideoEl = document.getElementById("editorialLoopVideo");
+    if (loopVideoEl) {
+      loopVideoEl.addEventListener("loadedmetadata", () => {
+        if (loopVideoEl.videoWidth === 0 || loopVideoEl.videoHeight === 0) {
+          const fb = document.getElementById("videoFallbackMsg");
+          if (fb) fb.style.display = "flex";
+        }
+      });
+    }
+
+    // PANEL ADMIN CAFIORE (ACCESO OCULTO: 5 CLICS RÁPIDOS EN EL LOGO)
     const adminModal = document.getElementById("adminModal");
     const brandLogoBtn = document.querySelector(".brand-logo");
     const closeAdminBtn = document.getElementById("closeAdminBtn");
@@ -2710,6 +2756,7 @@
     adminLogoutBtn.addEventListener("click", async () => {
       await signOut(auth);
     });
+
     function optimizarImagenBase64(file, maxWidth = 900, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const esPng = file.type === "image/png";
@@ -2724,7 +2771,6 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-            // Recorta márgenes blancos/gris claro sobrantes para que todas las carteras queden del mismo tamaño
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const { data, width, height } = imgData;
             let minX = width, minY = height, maxX = 0, maxY = 0;
@@ -2883,14 +2929,11 @@
     }
 
     renderMarqueeSuperior();
-    renderOrbitBags();
-    actualizarCollageConCarteras();
     renderFiltrosMarca();
     renderProductos();
     actualizarCarritoUI();
     window.addEventListener("load", () => {
       iniciarGSAP();
-      iniciarCicloOrbital();
     });
   </script>
 </body>
