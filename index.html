@@ -1822,7 +1822,7 @@
           </label>
 
           <label class="admin-field">
-            <span>Precio Outlet ($ USD)</span>
+            <span>Precio Outlet (REF)</span>
             <input type="number" step="0.01" min="1" id="bagPrecio" placeholder="65.00" required />
           </label>
 
@@ -1856,6 +1856,17 @@
 
         <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light);">
           <label class="admin-field full">
+            <span>Tasa Oficial BCV del día (Bs. por REF — opcional, déjalo vacío si solo quieres mostrar REF)</span>
+            <input type="number" step="0.01" min="0" id="tasaBcvInput" placeholder="Ej. 52.45" />
+          </label>
+          <button type="button" class="chic-cta-group chic-wine" style="width:100%;margin-top:10px;" id="saveBcvBtn">
+            <span class="chic-pill" style="flex:1;">GUARDAR TASA BCV</span>
+            <span class="chic-circle">✓</span>
+          </button>
+        </div>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light);">
+          <label class="admin-field full">
             <span>Actualizar Video en Bucle (.MP4 desde tu teléfono o enlace directo)</span>
             <input type="file" id="loopVideoFile" accept="video/mp4,video/quicktime,video/*" />
             <input type="url" id="loopVideoUrl" placeholder="O pega enlace directo .mp4 (ej. Cloudinary / GitHub)" style="margin-top:6px;" />
@@ -1886,7 +1897,7 @@
     <div class="cart-footer">
       <div class="cart-total-row">
         <span>Total estimado</span>
-        <strong id="cartTotal">$0.00</strong>
+        <strong id="cartTotal">REF 0.00</strong>
       </div>
       <button type="button" class="chic-cta-group chic-wine" style="width:100%;" id="checkoutWhatsappBtn">
         <span class="chic-pill" style="flex:1;">PEDIR POR WHATSAPP</span>
@@ -2130,9 +2141,23 @@
     let indiceCarrusel = 0;
     let favoritas = new Set(["cafiore-01"]);
     let carrito = [];
+    let tasaBcvActual = 0;
 
     function formatoPrecio(valor) {
-      return `$${valor.toFixed(2)}`;
+      const monto = Number(valor) || 0;
+      return `REF ${monto.toFixed(2)}`;
+    }
+
+    function formatoPrecioConBs(valor) {
+      const monto = Number(valor) || 0;
+      if (tasaBcvActual > 0) {
+        const bs = (monto * tasaBcvActual).toLocaleString("es-VE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return `REF ${monto.toFixed(2)} · Bs. ${bs}`;
+      }
+      return `REF ${monto.toFixed(2)}`;
     }
 
     function renderMarqueeSuperior() {
@@ -2396,7 +2421,7 @@
                 <div>
                   <p class="chic-card-brand">${prod.marca}</p>
                   <h3 class="chic-card-name">${prod.nombre}</h3>
-                  <p class="chic-card-price">${agotada ? "Agotada" : formatoPrecio(prod.precio)}</p>
+                  <p class="chic-card-price">${agotada ? "Agotada" : formatoPrecioConBs(prod.precio)}</p>
                 </div>
                 <div class="chic-card-actions">
                   <button type="button" class="card-round-btn" onclick="abrirDetalle('${prod.id}')" aria-label="Ver detalles">→</button>
@@ -2534,7 +2559,7 @@
           <div class="modal-info">
             <p class="chic-card-brand">${prod.marca}</p>
             <h3>${prod.nombre}</h3>
-            <p class="modal-price">${agotada ? "SOLD OUT" : formatoPrecio(prod.precio)}</p>
+            <p class="modal-price">${agotada ? "SOLD OUT" : formatoPrecioConBs(prod.precio)}</p>
             <p class="modal-desc">${prod.descripcion}</p>
             <ul class="modal-specs">
               <li><strong>Marca:</strong> ${prod.marca}</li>
@@ -2599,7 +2624,7 @@
       const totalUnidades = carrito.reduce((acc, item) => acc + item.cantidad, 0);
       const totalMonto = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
       cartCountEl.textContent = totalUnidades;
-      cartTotalEl.textContent = formatoPrecio(totalMonto);
+      cartTotalEl.textContent = formatoPrecioConBs(totalMonto);
 
       if (carrito.length === 0) {
         cartItemsContainer.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">Tu bolsa está vacía.</p>`;
@@ -2668,7 +2693,8 @@
       if (carrito.length === 0) return;
       const lineas = carrito.map((item) => `• ${item.marca} - ${item.nombre} [${item.categoriaLabel}] (x${item.cantidad}) - ${formatoPrecio(item.precio * item.cantidad)}`);
       const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
-      const mensaje = `Hola Cafiore, me gustaría pedir:\n\n${lineas.join("\n")}\n\nTotal estimado: ${formatoPrecio(total)}`;
+      const extraBs = tasaBcvActual > 0 ? ` (Bs. ${(total * tasaBcvActual).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} a tasa BCV)` : "";
+      const mensaje = `Hola Cafiore, me gustaría pedir:\n\n${lineas.join("\n")}\n\nTotal estimado: ${formatoPrecio(total)}${extraBs}`;
       window.open(`https://wa.me/${WHATSAPP_TELEFONO}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
     });
 
@@ -2725,6 +2751,22 @@
             videoEl.play().catch(() => {});
           }
         }
+      },
+      () => {}
+    );
+
+    const configBcvRef = doc(db, "configuracion", "tasaBcv");
+    onSnapshot(
+      configBcvRef,
+      (docSnap) => {
+        tasaBcvActual = docSnap.exists() ? Number(docSnap.data().tasa) || 0 : 0;
+        const bcvInput = document.getElementById("tasaBcvInput");
+        if (bcvInput && tasaBcvActual > 0) bcvInput.value = tasaBcvActual;
+        renderOrbitBags();
+        iniciarCicloOrbital();
+        renderProductos();
+        actualizarCarritoUI();
+        renderAdminLista();
       },
       () => {}
     );
@@ -2924,6 +2966,29 @@
         btn.disabled = false;
       }
     });
+
+    const saveBcvBtn = document.getElementById("saveBcvBtn");
+    if (saveBcvBtn) {
+      saveBcvBtn.addEventListener("click", async () => {
+        if (!auth.currentUser) return;
+        const val = parseFloat(document.getElementById("tasaBcvInput").value);
+        saveBcvBtn.disabled = true;
+        adminActionStatus.textContent = "Guardando tasa BCV...";
+        try {
+          await setDoc(configBcvRef, {
+            tasa: !isNaN(val) && val > 0 ? val : 0,
+            actualizadoEn: serverTimestamp()
+          });
+          adminActionStatus.textContent = !isNaN(val) && val > 0
+            ? `¡Tasa BCV actualizada a Bs. ${val.toFixed(2)}!`
+            : "Tasa BCV ocultada (ahora solo se muestra REF).";
+        } catch (err) {
+          adminActionStatus.textContent = "Error al guardar tasa BCV: " + err.message;
+        } finally {
+          saveBcvBtn.disabled = false;
+        }
+      });
+    }
 
     uploadVideoBtn.addEventListener("click", async () => {
       if (!auth.currentUser) return;
