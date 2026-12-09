@@ -4,15 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CAFIORE — Carteras &amp; Accesorios</title>
-  <meta name="description" content="Carteras de marca originales a precio de outlet en Maracaibo, Zulia. Envíos a toda Venezuela." />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="CAFIORE" />
-  <meta property="og:title" content="CAFIORE — Carteras &amp; Accesorios" />
-  <meta property="og:description" content="Carteras de marca originales a precio de outlet en Maracaibo, Zulia. Envíos a toda Venezuela." />
-  <meta property="og:url" content="https://cafiore.shop/" />
-  <meta property="og:image" content="https://cafiore.shop/portada.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://cafiore.shop/portada.png" />
   <link rel="icon" type="image/png" id="dynamicFavicon" href="favicon.png" />
   <link rel="apple-touch-icon" id="dynamicAppleIcon" href="favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2048,7 +2039,7 @@
               <option value="Tommy Hilfiger">Tommy Hilfiger</option>
               <option value="Steve Madden">Steve Madden</option>
               <option value="Aldo">Aldo</option>
-              <option value="Anne Klein">Anne Klein</option>
+              <option value="Anacli">Anacli</option>
               <option value="Nanette Lepore">Nanette Lepore</option>
               <option value="Nine West">Nine West</option>
               <option value="Guess">Guess</option>
@@ -2260,7 +2251,7 @@
       "Tommy Hilfiger",
       "Steve Madden",
       "Aldo",
-      "Anne Klein",
+      "Anacli",
       "Nanette Lepore",
       "Nine West",
       "Guess"
@@ -2341,7 +2332,7 @@
       },
       {
         id: "cafiore-07",
-        marca: "Anne Klein",
+        marca: "Anacli",
         nombre: "MILANO MINI SHOULDER",
         categoria: "shoulder-bags",
         categoriaLabel: "Shoulder Bags",
@@ -2436,7 +2427,7 @@
         .map(
           (prod, idx) => `
           <div class="orbit-bag-slide" onclick="abrirDetalle('${prod.id}')" title="Ver ${prod.marca} ${prod.nombre}">
-            <img id="orbitImg-${idx}" src="${prod.imagen}" onerror="this.src='https://placehold.co/320x320/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
+            <img id="orbitImg-${idx}" src="${prod.imagen}" crossorigin="anonymous" onerror="this.src='https://placehold.co/320x320/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
             <span class="orbit-bag-caption">${prod.marca}</span>
             <span class="orbit-bag-sub">${prod.nombre} · ${formatoPrecio(prod.precio)}</span>
           </div>
@@ -2458,9 +2449,7 @@
       }
 
       const temp = new Image();
-      if (!srcOriginal.startsWith("data:")) {
-        temp.crossOrigin = "anonymous";
-      }
+      temp.crossOrigin = "anonymous";
       temp.onload = () => {
         try {
           const w = temp.naturalWidth || 300;
@@ -2472,8 +2461,7 @@
           ctx.drawImage(temp, 0, 0, w, h);
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
-          const totalPx = w * h;
-          const visitado = new Uint8Array(totalPx);
+          const visitado = new Uint8Array(w * h);
           const cola = [];
 
           const esFondo = (idx) => {
@@ -2482,63 +2470,23 @@
             const r = data[p], g = data[p + 1], b = data[p + 2];
             const maxC = Math.max(r, g, b);
             const minC = Math.min(r, g, b);
-            return r > 232 && g > 232 && b > 232 && (maxC - minC) < 16;
+            return r > 224 && g > 224 && b > 224 && (maxC - minC) < 22;
           };
 
-          // 1) Flood-fill desde los 4 bordes para quitar el fondo exterior sin tocar la cartera
-          for (let x = 0; x < w; x++) {
-            const top = x;
-            const bot = (h - 1) * w + x;
-            if (esFondo(top)) { visitado[top] = 1; cola.push(top); }
-            if (esFondo(bot)) { visitado[bot] = 1; cola.push(bot); }
-          }
-          for (let y = 0; y < h; y++) {
-            const left = y * w;
-            const right = y * w + (w - 1);
-            if (esFondo(left)) { visitado[left] = 1; cola.push(left); }
-            if (esFondo(right)) { visitado[right] = 1; cola.push(right); }
-          }
-
-          let head = 0;
-          while (head < cola.length) {
-            const idx = cola[head++];
-            const x = idx % w;
-            const y = (idx - x) / w;
-            const vecinos = [
-              x > 0 ? idx - 1 : -1,
-              x + 1 < w ? idx + 1 : -1,
-              y > 0 ? idx - w : -1,
-              y + 1 < h ? idx + w : -1
-            ];
-            for (let k = 0; k < 4; k++) {
-              const v = vecinos[k];
-              if (v >= 0 && !visitado[v] && esFondo(v)) {
-                visitado[v] = 1;
-                cola.push(v);
-              }
-            }
-          }
-
-          // 2) Limpiar también los huecos blancos cerrados de las asas en la mitad superior
-          const limiteAsaY = Math.floor(h * 0.58);
-          let borrados = 0;
+          // Limpiar tanto el fondo exterior como los huecos blancos cerrados dentro de las asas
+          const totalPx = w * h;
           for (let i = 0; i < totalPx; i++) {
-            const y = Math.floor(i / w);
-            if (visitado[i] || (y < limiteAsaY && esFondo(i))) {
+            if (esFondo(i)) {
               data[i * 4 + 3] = 0;
-              borrados++;
             }
           }
-
-          // Protección: si quedara menos del 12% visible, conserva la original intacta
-          if (borrados > totalPx * 0.88) return;
 
           ctx.putImageData(imgData, 0, 0);
           const limpio = canvas.toDataURL("image/png");
           cacheSiluetasLimpias.set(srcOriginal, limpio);
           imgEl.src = limpio;
         } catch (e) {
-          // Conserva la imagen original si no permite acceso CORS en canvas
+          // Conserva la imagen original si no permite acceso CORS
         }
       };
       temp.src = srcOriginal;
@@ -2734,6 +2682,7 @@
                 <img
                   id="cardImg-${idx}-${prod.id}"
                   src="${prod.imagen}"
+                  crossorigin="anonymous"
                   onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'"
                   alt="${prod.marca} ${prod.nombre}"
                   loading="lazy"
@@ -2877,7 +2826,7 @@
 
       modalBody.innerHTML = `
         <div class="modal-product-grid">
-          <img id="modalDetailImg" src="${prod.imagen}" onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
+          <img id="modalDetailImg" src="${prod.imagen}" crossorigin="anonymous" onerror="this.src='https://placehold.co/400x430/f3f1ed/480a0b?text=${encodeURIComponent(prod.marca)}'" alt="${prod.marca} ${prod.nombre}" />
           <div class="modal-info">
             <p class="chic-card-brand">${prod.marca}</p>
             <h3>${prod.nombre}</h3>
@@ -3046,16 +2995,11 @@
       carterasColRef,
       (snapshot) => {
         firebaseInicializado = true;
-        productosFirebase = snapshot.docs.map((d) => {
-          const raw = d.data();
-          const marcaNormalizada = raw.marca && raw.marca.toLowerCase() === "anacli" ? "Anne Klein" : raw.marca;
-          return {
-            id: d.id,
-            esFirebase: true,
-            ...raw,
-            marca: marcaNormalizada
-          };
-        });
+        productosFirebase = snapshot.docs.map((d) => ({
+          id: d.id,
+          esFirebase: true,
+          ...d.data()
+        }));
         PRODUCTOS_CAFIORE = productosFirebase.length > 0 ? productosFirebase : [...PRODUCTOS_BASE];
         renderOrbitBags();
         iniciarCicloOrbital();
