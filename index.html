@@ -1072,14 +1072,26 @@
 
     .modal-close {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 36px;
-      height: 36px;
+      top: 14px;
+      right: 14px;
+      z-index: 15;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--paper);
-      color: var(--wine);
-      font-weight: 700;
+      background: var(--wine);
+      color: var(--white);
+      border: 2px solid var(--white);
+      box-shadow: 0 8px 20px rgba(36, 4, 5, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .modal-close:active {
+      transform: scale(0.94);
     }
 
     .modal-product-grid {
@@ -1661,6 +1673,19 @@
       .hero-bottom-row {
         flex-direction: column;
         align-items: flex-start;
+      }
+
+      .modal-card {
+        padding: 46px 18px 22px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-close {
+        top: 12px;
+        right: 12px;
+        width: 44px;
+        height: 44px;
       }
     }
   </style>
