@@ -1,6 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyDrfjRGepBZ3DH6FXoDMUyDUmAL-Gi5C3c",
   authDomain: "cafiore-store.firebaseapp.com",
@@ -11,9 +8,9 @@ const firebaseConfig = {
   measurementId: "G-6CG9J3KRJC"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
+const FIRESTORE_REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+const CATALOG_CACHE_NAME = "cafiore-catalog-cache-v1";
+const CATALOG_CACHE_REQ = "/__cafiore_catalog_snapshot__.json";
 const WHATSAPP_TELEFONO = "584246373485";
 const STORAGE_CART_KEY = "cafiore_carrito_v1";
 const STORAGE_FAV_KEY = "cafiore_favoritas_v1";
@@ -22,7 +19,7 @@ const MARCAS_CAFIORE = [
   "Tommy Hilfiger",
   "Steve Madden",
   "Aldo",
-  "Anacli",
+  "Anne Klein",
   "Nanette Lepore",
   "Nine West",
   "Guess"
@@ -110,7 +107,7 @@ const PRODUCTOS_BASE = [
   },
   {
     id: "cafiore-07",
-    marca: "Anacli",
+    marca: "Anne Klein",
     nombre: "MILANO MINI SHOULDER",
     categoria: "shoulder-bags",
     categoriaLabel: "Shoulder Bags",
@@ -648,7 +645,20 @@ function renderProductos() {
   const counterMeta = document.getElementById("collectionCounterMeta");
 
   if (!firebaseInicializado) {
-    productsGrid.innerHTML = `<p class="empty-catalog-msg">Cargando colección Cafiore...</p>`;
+    productsGrid.innerHTML = Array.from({ length: 3 })
+      .map(
+        () => `
+        <article class="chic-card skeleton-card" aria-hidden="true">
+          <div class="skeleton-box"></div>
+          <div>
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line price"></div>
+          </div>
+        </article>
+      `
+      )
+      .join("");
     return;
   }
 
@@ -777,19 +787,21 @@ function renderProductos() {
     });
   });
 
-  // Animación de entrada de tarjetas ejecutada cuando realmente existen en el DOM
-  if (!cardsAnimatedOnce && typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined" && !prefiereMovimientoReducido) {
+  // Animación suave de entrada de tarjetas cuando se pintan por primera vez (sin bloquear visibilidad)
+  if (!cardsAnimatedOnce && typeof gsap !== "undefined" && !prefiereMovimientoReducido) {
     cardsAnimatedOnce = true;
-    gsap.from(".chic-card", {
-      y: 28,
-      opacity: 0,
-      duration: 0.65,
-      stagger: 0.08,
-      ease: "power3.out",
-      clearProps: "transform,opacity",
-      scrollTrigger: { trigger: ".collection-band", start: "top 82%", once: true }
-    });
-    ScrollTrigger.refresh();
+    gsap.fromTo(
+      ".chic-card",
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: "power2.out", clearProps: "transform,opacity" }
+    );
+    if (typeof ScrollTrigger !== "undefined") {
+      try {
+        ScrollTrigger.refresh();
+      } catch {
+        // ScrollTrigger aún no registrado
+      }
+    }
   }
 }
 
@@ -1286,73 +1298,290 @@ function iniciarGSAP() {
   }
 }
 
-// Sincronización en tiempo real con Firestore
-const carterasColRef = collection(db, "carteras");
-const configVideoRef = doc(db, "configuracion", "videoPrincipal");
-const configBcvRef = doc(db, "configuracion", "tasaBcv");
+function sinAcentos(str) {
+  return String(str ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
 
-onSnapshot(
-  carterasColRef,
-  (snapshot) => {
-    firebaseInicializado = true;
-    productosFirebase = snapshot.docs.map((d) => ({
-      id: d.id,
-      esFirebase: true,
-      ...d.data()
-    }));
-    productosCafiore = productosFirebase.length > 0 ? productosFirebase : [...PRODUCTOS_BASE];
+function normalizarProductoCatalogo(prod) {
+  let marca = String(prod.marca ?? "").trim();
+  const marcaNorm = sinAcentos(marca);
+  const nombreNorm = sinAcentos(prod.nombre);
 
-    renderMarqueeSuperior();
-    iniciarMarqueeTween();
-    renderFiltrosMarca();
-    renderOrbitBags();
-    iniciarCicloOrbital();
-    actualizarCollageConCarteras();
-    renderProductos();
-    actualizarSugerenciasBuscador();
-    sincronizarCarritoConCatalogo();
-    actualizarEstadoBuscador();
-    adminController?.refreshList();
-  },
-  (error) => {
-    firebaseInicializado = true;
-    productosCafiore = [...PRODUCTOS_BASE];
-    renderMarqueeSuperior();
-    iniciarMarqueeTween();
-    renderFiltrosMarca();
-    renderOrbitBags();
-    iniciarCicloOrbital();
-    actualizarCollageConCarteras();
-    renderProductos();
-    actualizarSugerenciasBuscador();
-    sincronizarCarritoConCatalogo();
-    console.warn("Catálogo local activo:", error.message);
+  if (marcaNorm === "anacli") {
+    marca = "Anne Klein";
   }
-);
+  if (prod.id === "Iq4AaHo4KFJJoIsIQAQb" || nombreNorm === "expreso duo") {
+    marca = "Nanette Lepore";
+  }
 
-onSnapshot(
-  configVideoRef,
-  (docSnap) => {
-    const nuevaUrl = docSnap.exists() ? sanitizarUrl(docSnap.data().url) : "";
-    const destino = nuevaUrl || "IMG_4934.mp4";
-    if (loopVideoEl && loopVideoEl.getAttribute("src") !== destino) {
-      loopVideoEl.setAttribute("src", destino);
-      loopVideoEl.load();
+  return {
+    ...prod,
+    marcaOriginalFirestore: prod.marca,
+    marca
+  };
+}
+
+let ultimaFirmaCatalogo = "";
+
+function firmaDeCatalogo(lista) {
+  return lista
+    .map((p) => `${p.id}|${p.marca}|${p.nombre}|${p.precio}|${Boolean(p.soldOut)}|${(p.imagen || "").length}`)
+    .join(";;");
+}
+
+function aplicarCatalogoEnPantalla(listaCruda, guardarEnCache = true) {
+  const normalizados = listaCruda.map((item) => normalizarProductoCatalogo(item));
+  const nuevaFirma = firmaDeCatalogo(normalizados);
+  const yaEstabaPintadoIgual = firebaseInicializado && nuevaFirma === ultimaFirmaCatalogo;
+
+  firebaseInicializado = true;
+  productosFirebase = normalizados;
+  productosCafiore = normalizados.length > 0 ? normalizados : [...PRODUCTOS_BASE];
+
+  if (guardarEnCache) {
+    guardarSnapshotCache({
+      carteras: listaCruda,
+      tasaBcv: tasaBcvActual
+    });
+  }
+
+  if (yaEstabaPintadoIgual) {
+    adminController?.refreshList();
+    return;
+  }
+
+  ultimaFirmaCatalogo = nuevaFirma;
+  renderMarqueeSuperior();
+  iniciarMarqueeTween();
+  renderFiltrosMarca();
+  renderOrbitBags();
+  iniciarCicloOrbital();
+  actualizarCollageConCarteras();
+  renderProductos();
+  actualizarSugerenciasBuscador();
+  sincronizarCarritoConCatalogo();
+  actualizarEstadoBuscador();
+  adminController?.refreshList();
+}
+
+function aplicarFalloCatalogo() {
+  if (firebaseInicializado) return;
+  firebaseInicializado = true;
+  productosCafiore = [...PRODUCTOS_BASE];
+  renderMarqueeSuperior();
+  iniciarMarqueeTween();
+  renderFiltrosMarca();
+  renderOrbitBags();
+  iniciarCicloOrbital();
+  actualizarCollageConCarteras();
+  renderProductos();
+  actualizarSugerenciasBuscador();
+  sincronizarCarritoConCatalogo();
+}
+
+// Cache Storage instantáneo para visitas repetidas (< 15 ms, sin límite de 5 MB de localStorage)
+async function leerSnapshotCache() {
+  if (!("caches" in window)) return null;
+  try {
+    const cache = await caches.open(CATALOG_CACHE_NAME);
+    const res = await cache.match(CATALOG_CACHE_REQ);
+    if (!res) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function guardarSnapshotCache(payload) {
+  if (!("caches" in window)) return;
+  try {
+    const cache = await caches.open(CATALOG_CACHE_NAME);
+    await cache.put(
+      CATALOG_CACHE_REQ,
+      new Response(JSON.stringify(payload), {
+        headers: { "Content-Type": "application/json" }
+      })
+    );
+  } catch {
+    // Ignorar en modo incógnito estricto
+  }
+}
+
+// Decodificador ligero de Firestore REST API (carga inmediata sin esperar 350 KB de SDK ni WebChannel)
+function decodificarValorFirestore(val) {
+  if (!val || typeof val !== "object") return undefined;
+  if ("stringValue" in val) return val.stringValue;
+  if ("doubleValue" in val) return Number(val.doubleValue);
+  if ("integerValue" in val) return Number(val.integerValue);
+  if ("booleanValue" in val) return Boolean(val.booleanValue);
+  if ("timestampValue" in val) return val.timestampValue;
+  if ("nullValue" in val) return null;
+  if ("arrayValue" in val) return (val.arrayValue.values || []).map(decodificarValorFirestore);
+  if ("mapValue" in val) return decodificarCamposFirestore(val.mapValue.fields || {});
+  return undefined;
+}
+
+function decodificarCamposFirestore(fields = {}) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields)) {
+    out[k] = decodificarValorFirestore(v);
+  }
+  return out;
+}
+
+async function fetchJsonConReintento(url, timeoutMs = 6500) {
+  for (let intento = 0; intento < 2; intento++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      clearTimeout(timer);
+      if (intento === 1) throw err;
     }
-  },
-  () => {}
-);
+  }
+}
 
-onSnapshot(
-  configBcvRef,
-  (docSnap) => {
-    tasaBcvActual = docSnap.exists() ? Number(docSnap.data().tasa) || 0 : 0;
-    adminController?.syncBcvInput(tasaBcvActual);
-    // Solo actualiza textos de precio sin reiniciar el carrusel orbital ni reconstruir el DOM
-    actualizarSoloPreciosEnDOM();
-  },
-  () => {}
-);
+async function cargarCatalogoViaRapida() {
+  // 1) Si existe caché local previa, pintar en < 15 ms
+  const cachePrevio = await leerSnapshotCache();
+  if (cachePrevio && Array.isArray(cachePrevio.carteras) && cachePrevio.carteras.length > 0) {
+    if (Number(cachePrevio.tasaBcv) > 0) {
+      tasaBcvActual = Number(cachePrevio.tasaBcv);
+    }
+    aplicarCatalogoEnPantalla(cachePrevio.carteras, false);
+  }
+
+  // 2) Consulta HTTP/2 directa a Firestore REST (evita bloqueos de WebChannel en la primera visita)
+  const pCarteras = fetchJsonConReintento(`${FIRESTORE_REST_BASE}/carteras?pageSize=100`)
+    .then((json) => {
+      const docs = (json.documents || []).map((d) => ({
+        id: d.name.split("/").pop(),
+        esFirebase: true,
+        ...decodificarCamposFirestore(d.fields || {})
+      }));
+      aplicarCatalogoEnPantalla(docs, true);
+    })
+    .catch(() => {
+      // Si falla REST, el SDK en segundo plano o el fallback se encargan
+    });
+
+  const pBcv = fetchJsonConReintento(`${FIRESTORE_REST_BASE}/configuracion/tasaBcv`, 4500)
+    .then((docJson) => {
+      const campos = decodificarCamposFirestore(docJson.fields || {});
+      const nuevaTasa = Number(campos.tasa) || 0;
+      if (nuevaTasa !== tasaBcvActual) {
+        tasaBcvActual = nuevaTasa;
+        actualizarSoloPreciosEnDOM();
+      }
+    })
+    .catch(() => {});
+
+  const pVideo = fetchJsonConReintento(`${FIRESTORE_REST_BASE}/configuracion/videoPrincipal`, 4500)
+    .then((docJson) => {
+      const campos = decodificarCamposFirestore(docJson.fields || {});
+      const nuevaUrl = sanitizarUrl(campos.url);
+      const destino = nuevaUrl || "IMG_4934.mp4";
+      if (loopVideoEl && loopVideoEl.getAttribute("src") !== destino) {
+        loopVideoEl.setAttribute("src", destino);
+        loopVideoEl.load();
+      }
+    })
+    .catch(() => {});
+
+  await Promise.allSettled([pCarteras, pBcv, pVideo]);
+}
+
+// 3) Sincronización en tiempo real en segundo plano (con caché IndexedDB + AutoDetectLongPolling)
+let firebaseSdkPromise = null;
+
+function iniciarFirebaseTiempoReal() {
+  if (firebaseSdkPromise) return firebaseSdkPromise;
+  firebaseSdkPromise = (async () => {
+    const [{ initializeApp }, firestoreMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+
+    const {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      onSnapshot
+    } = firestoreMod;
+
+    const app = initializeApp(firebaseConfig);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        }),
+        experimentalAutoDetectLongPolling: true
+      });
+    } catch {
+      db = getFirestore(app);
+    }
+
+    const carterasColRef = collection(db, "carteras");
+    const configVideoRef = doc(db, "configuracion", "videoPrincipal");
+    const configBcvRef = doc(db, "configuracion", "tasaBcv");
+
+    onSnapshot(
+      carterasColRef,
+      (snapshot) => {
+        const docs = snapshot.docs.map((d) => ({
+          id: d.id,
+          esFirebase: true,
+          ...d.data()
+        }));
+        aplicarCatalogoEnPantalla(docs, true);
+      },
+      (error) => {
+        aplicarFalloCatalogo();
+        console.warn("Catálogo local activo:", error.message);
+      }
+    );
+
+    onSnapshot(
+      configVideoRef,
+      (docSnap) => {
+        const nuevaUrl = docSnap.exists() ? sanitizarUrl(docSnap.data().url) : "";
+        const destino = nuevaUrl || "IMG_4934.mp4";
+        if (loopVideoEl && loopVideoEl.getAttribute("src") !== destino) {
+          loopVideoEl.setAttribute("src", destino);
+          loopVideoEl.load();
+        }
+      },
+      () => {}
+    );
+
+    onSnapshot(
+      configBcvRef,
+      (docSnap) => {
+        const nuevaTasa = docSnap.exists() ? Number(docSnap.data().tasa) || 0 : 0;
+        tasaBcvActual = nuevaTasa;
+        adminController?.syncBcvInput(tasaBcvActual);
+        actualizarSoloPreciosEnDOM();
+      },
+      () => {}
+    );
+
+    return { app, db, carterasColRef, configVideoRef, configBcvRef };
+  })();
+
+  return firebaseSdkPromise;
+}
 
 // Panel Admin: carga bajo demanda tras 5 clics rápidos en el logo
 let clicsLogo = 0;
@@ -1367,13 +1596,10 @@ if (brandLogoBtn) {
       clicsLogo = 0;
       try {
         if (!adminController) {
+          const fb = await iniciarFirebaseTiempoReal();
           const { initAdmin } = await import("./admin.js");
           adminController = initAdmin({
-            app,
-            db,
-            carterasColRef,
-            configVideoRef,
-            configBcvRef,
+            ...fb,
             getProductosFirebase: () => productosFirebase,
             getTasaBcv: () => tasaBcvActual,
             escapeHtml,
@@ -1393,12 +1619,23 @@ if (brandLogoBtn) {
   });
 }
 
-// Arranque inicial
+// Arranque inicial inmediato (sin esperar a gstatic.com)
 renderMarqueeSuperior();
 renderFiltrosMarca();
 renderProductos();
 actualizarCarritoUI();
 
-window.addEventListener("load", () => {
+cargarCatalogoViaRapida();
+
+// Iniciar listener en tiempo real en segundo plano tras dejar prioridad de red a la carga inicial
+setTimeout(() => {
+  iniciarFirebaseTiempoReal().catch(() => {
+    aplicarFalloCatalogo();
+  });
+}, 350);
+
+if (document.readyState === "complete") {
   iniciarGSAP();
-});
+} else {
+  window.addEventListener("load", iniciarGSAP, { once: true });
+}

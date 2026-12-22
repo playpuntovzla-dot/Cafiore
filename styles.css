@@ -756,6 +756,7 @@ textarea:focus-visible {
   object-position: center;
   background: transparent;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
   margin-bottom: 4px;
   transition: transform 0.38s ease;
 }
@@ -1153,6 +1154,7 @@ textarea:focus-visible {
   object-position: center;
   background: transparent;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1204,7 +1206,7 @@ textarea:focus-visible {
 
 .chic-card.is-sold-out .chic-card-media img {
   opacity: 0.48;
-  filter: grayscale(0.45);
+  filter: grayscale(0.45) contrast(1.08) brightness(1.024);
 }
 
 .chic-card-footer {
@@ -1326,6 +1328,55 @@ textarea:focus-visible {
   gap: 14px;
 }
 
+/* SKELETON DE CARGA INICIAL SIN SALTO DE LAYOUT */
+.skeleton-card {
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-box,
+.skeleton-line {
+  background: linear-gradient(90deg, #efece6 25%, #f8f6f2 50%, #efece6 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+.skeleton-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+
+.skeleton-line {
+  height: 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.skeleton-line.short {
+  width: 42%;
+}
+
+.skeleton-line.medium {
+  width: 72%;
+  height: 14px;
+}
+
+.skeleton-line.price {
+  width: 34%;
+  margin-bottom: 0;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* SECCIÓN EDITORIAL CON COLLAGE SUPERPUESTO */
 .editorial-section {
   background: var(--white);
@@ -1409,6 +1460,7 @@ textarea:focus-visible {
   object-fit: contain;
   padding: 10px;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
 }
 
 .piece-top-center {
@@ -1793,6 +1845,7 @@ textarea:focus-visible {
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
 }
 
 .modal-info h3 {
@@ -1891,6 +1944,7 @@ textarea:focus-visible {
   object-fit: contain;
   border-radius: 10px;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
 }
 
 .cart-item-info {
@@ -2033,6 +2087,7 @@ textarea:focus-visible {
   border-radius: 10px;
   object-fit: contain;
   mix-blend-mode: multiply;
+  filter: contrast(1.08) brightness(1.024);
 }
 
 .admin-list-meta {
@@ -2262,7 +2317,9 @@ textarea:focus-visible {
 /* ACCESIBILIDAD: MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
   .next-drop-card::after,
-  .pulse-dot {
+  .pulse-dot,
+  .skeleton-box,
+  .skeleton-line {
     animation: none;
   }
 

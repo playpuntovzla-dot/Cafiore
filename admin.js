@@ -26,8 +26,15 @@ function optimizarImagenWebP(file, maxWidth = 650, quality = 0.74) {
         for (let y = 0; y < height; y++) {
           for (let x = 0; x < width; x++) {
             const i = (y * width + x) * 4;
-            const esFondoClaro = data[i] > 238 && data[i + 1] > 238 && data[i + 2] > 238;
-            if (!esFondoClaro) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const esGrisEstudioClaro = r > 238 && g > 238 && b > 238 && Math.max(r, g, b) - Math.min(r, g, b) < 12;
+            if (esGrisEstudioClaro) {
+              data[i] = 255;
+              data[i + 1] = 255;
+              data[i + 2] = 255;
+            } else {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -35,6 +42,7 @@ function optimizarImagenWebP(file, maxWidth = 650, quality = 0.74) {
             }
           }
         }
+        ctx.putImageData(imgData, 0, 0);
 
         let targetCanvas = canvas;
         if (maxX > minX && maxY > minY) {
@@ -164,11 +172,28 @@ export function initAdmin({
     if (e.target === adminModal) close();
   });
 
+  let migracionEjecutada = false;
+  async function sincronizarCorreccionesFirestore() {
+    if (migracionEjecutada || !auth.currentUser) return;
+    migracionEjecutada = true;
+    const lista = getProductosFirebase();
+    for (const p of lista) {
+      if (p.marcaOriginalFirestore && p.marcaOriginalFirestore !== p.marca) {
+        try {
+          await updateDoc(doc(db, "carteras", p.id), { marca: p.marca });
+        } catch {
+          // Si falla por permisos, el front ya muestra la marca corregida
+        }
+      }
+    }
+  }
+
   onAuthStateChanged(auth, (user) => {
     if (user) {
       adminLoginView.style.display = "none";
       adminDashboardView.style.display = "block";
       refreshList();
+      sincronizarCorreccionesFirestore();
     } else {
       adminLoginView.style.display = "block";
       adminDashboardView.style.display = "none";
