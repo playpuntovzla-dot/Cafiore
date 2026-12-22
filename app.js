@@ -11,7 +11,8 @@ const firebaseConfig = {
 const FIRESTORE_REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 const CATALOG_CACHE_NAME = "cafiore-catalog-cache-v1";
 const CATALOG_CACHE_REQ = "/__cafiore_catalog_snapshot__.json";
-const CUTOUT_CACHE_NAME = "cafiore-cutouts-cache-v1";
+const CUTOUT_CACHE_OLD = "cafiore-cutouts-cache-v1";
+const CUTOUT_CACHE_NAME = "cafiore-cutouts-cache-v2";
 const WHATSAPP_TELEFONO = "584246373485";
 const STORAGE_CART_KEY = "cafiore_carrito_v1";
 const STORAGE_FAV_KEY = "cafiore_favoritas_v1";
@@ -298,17 +299,22 @@ function crearBlobCutoutSuave(srcUrl, esBolsoBlanco = false) {
     }
     img.onload = () => {
       try {
-        const nw = img.naturalWidth || 400;
-        const nh = img.naturalHeight || 400;
-        const maxSide = 420;
+        const nw = img.naturalWidth || 800;
+        const nh = img.naturalHeight || 800;
+        // Mantener resolución nativa 1:1 (hasta 1400px) para máxima nitidez en pantallas Retina (iPhone/Android/PC)
+        const maxSide = 1400;
         const scale = Math.min(1, maxSide / Math.max(nw, nh));
-        const w = Math.max(1, Math.round(nw * scale));
-        const h = Math.max(1, Math.round(nh * scale));
+        const w = scale === 1 ? nw : Math.max(1, Math.round(nw * scale));
+        const h = scale === 1 ? nh : Math.max(1, Math.round(nh * scale));
 
         const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (scale < 1) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+        }
         ctx.drawImage(img, 0, 0, w, h);
 
         const imgData = ctx.getImageData(0, 0, w, h);
@@ -357,6 +363,7 @@ async function procesarColaCutouts() {
   procesandoColaCutouts = true;
   let cacheDisk = null;
   if ("caches" in window) {
+    caches.delete(CUTOUT_CACHE_OLD).catch(() => {});
     try {
       cacheDisk = await caches.open(CUTOUT_CACHE_NAME);
     } catch {
@@ -1766,7 +1773,7 @@ if (brandLogoBtn) {
       try {
         if (!adminController) {
           const fb = await iniciarFirebaseTiempoReal();
-          const { initAdmin } = await import("./admin.js?v=20261222e");
+          const { initAdmin } = await import("./admin.js?v=20261222f");
           adminController = initAdmin({
             ...fb,
             getProductosFirebase: () => productosFirebase,
