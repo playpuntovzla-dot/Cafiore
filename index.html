@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261222f" />
+  <link rel="stylesheet" href="styles.css?v=20261222g" />
 </head>
 <body>
 
@@ -496,8 +496,14 @@
       <!-- VISTA GESTIÓN DE CATÁLOGO Y VIDEO -->
       <div id="adminDashboardView" style="display:none;">
         <div class="admin-header">
-          <h3>Panel Cafiore Store</h3>
-          <button type="button" class="admin-del-btn" id="adminLogoutBtn">Cerrar sesión</button>
+          <div>
+            <h3>Panel Cafiore Store</h3>
+            <small id="adminUidBadge" style="font-size:0.68rem;color:var(--muted);user-select:all;"></small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <button type="button" class="admin-sold-btn" id="copyRulesUidBtn" title="Copia las reglas de Firestore listas con tu UID real">Copiar reglas con mi UID</button>
+            <button type="button" class="admin-del-btn" id="adminLogoutBtn">Cerrar sesión</button>
+          </div>
         </div>
 
         <form id="newBagForm" class="admin-form-grid">
@@ -542,7 +548,7 @@
           </label>
 
           <label class="admin-field full">
-            <span>Foto de la Cartera (se optimiza automáticamente a WebP liviano)</span>
+            <span>Foto de la Cartera (se optimiza en calidad HD 1150px WebP)</span>
             <input type="file" id="bagFoto" accept="image/*" />
           </label>
 
@@ -626,6 +632,6 @@
 
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script type="module" src="app.js?v=20261222f"></script>
+  <script type="module" src="app.js?v=20261222g"></script>
 </body>
 </html>

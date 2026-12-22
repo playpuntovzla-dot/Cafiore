@@ -1773,7 +1773,7 @@ if (brandLogoBtn) {
       try {
         if (!adminController) {
           const fb = await iniciarFirebaseTiempoReal();
-          const { initAdmin } = await import("./admin.js?v=20261222f");
+          const { initAdmin } = await import("./admin.js?v=20261222g");
           adminController = initAdmin({
             ...fb,
             getProductosFirebase: () => productosFirebase,
