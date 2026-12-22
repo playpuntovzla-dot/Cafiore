@@ -27,12 +27,19 @@
   }
 }
 
+html {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--white);
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.45;
+  max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -456,6 +463,7 @@ textarea:focus-visible {
 .next-drop-section {
   background: var(--white);
   padding: 18px 0 6px;
+  overflow: hidden;
 }
 
 .next-drop-card {
@@ -636,6 +644,7 @@ textarea:focus-visible {
   background: var(--white);
   padding: 20px 0 64px;
   position: relative;
+  overflow: hidden;
 }
 
 .hero-top-row {
@@ -912,6 +921,7 @@ textarea:focus-visible {
   background: linear-gradient(180deg, var(--wine-deep) 0%, var(--wine) 100%);
   color: var(--white);
   padding: 58px 0 82px;
+  overflow: hidden;
 }
 
 .band-meta-row {
@@ -1398,6 +1408,7 @@ textarea:focus-visible {
 .editorial-section {
   background: var(--white);
   padding: 72px 0 90px;
+  overflow: hidden;
 }
 
 .editorial-meta {
@@ -1621,6 +1632,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
   padding: 48px 0;
+  overflow: hidden;
   content-visibility: auto;
   contain-intrinsic-size: 320px;
 }
@@ -1727,6 +1739,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--border-light);
   padding: 36px 0 74px;
   color: var(--ink);
+  overflow: hidden;
   content-visibility: auto;
   contain-intrinsic-size: 140px;
 }
@@ -1926,14 +1939,18 @@ textarea:focus-visible {
   z-index: 80;
   display: flex;
   flex-direction: column;
+  visibility: hidden;
+  pointer-events: none;
   transform: translateX(104%);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.32s;
   box-shadow: -12px 0 36px rgba(0, 0, 0, 0.18);
-  will-change: transform;
 }
 
 .cart-drawer.open {
+  visibility: visible;
+  pointer-events: auto;
   transform: translateX(0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 
 .cart-header {
@@ -2314,9 +2331,10 @@ textarea:focus-visible {
     position: relative;
     display: flex;
     justify-content: center;
-    gap: 12px;
-    font-size: clamp(2.4rem, 11vw, 3.6rem);
+    gap: 10px;
+    font-size: clamp(2.1rem, 9.8vw, 3.3rem);
     margin-bottom: 14px;
+    max-width: 100%;
   }
 
   .hero-giant-title .word-left,

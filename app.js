@@ -1405,6 +1405,9 @@ function iniciarGSAP() {
       .from(".hero-bottom-row > *", { y: 16, opacity: 0, duration: 0.55, stagger: 0.1, clearProps: "all" }, "-=0.4");
 
     if (typeof ScrollTrigger !== "undefined") {
+      const desplazamientoTitulo = window.innerWidth <= 640 ? 4 : 12;
+      const desplazamientoMarcaAgua = window.innerWidth <= 640 ? 12 : 30;
+
       gsap.to("#scrollProgress", {
         scaleX: 1,
         ease: "none",
@@ -1412,13 +1415,13 @@ function iniciarGSAP() {
       });
 
       gsap.to(".word-left", {
-        xPercent: -12,
+        xPercent: -desplazamientoTitulo,
         ease: "none",
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.7 }
       });
 
       gsap.to(".word-right", {
-        xPercent: 12,
+        xPercent: desplazamientoTitulo,
         ease: "none",
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.7 }
       });
@@ -1455,8 +1458,8 @@ function iniciarGSAP() {
 
       gsap.fromTo(
         ".editorial-watermark",
-        { x: -20 },
-        { x: 30, ease: "none", scrollTrigger: { trigger: ".editorial-section", start: "top bottom", end: "bottom top", scrub: 0.6 } }
+        { x: -12 },
+        { x: desplazamientoMarcaAgua, ease: "none", scrollTrigger: { trigger: ".editorial-section", start: "top bottom", end: "bottom top", scrub: 0.6 } }
       );
     }
   } catch (err) {
@@ -1763,7 +1766,7 @@ if (brandLogoBtn) {
       try {
         if (!adminController) {
           const fb = await iniciarFirebaseTiempoReal();
-          const { initAdmin } = await import("./admin.js?v=20261222c");
+          const { initAdmin } = await import("./admin.js?v=20261222e");
           adminController = initAdmin({
             ...fb,
             getProductosFirebase: () => productosFirebase,
