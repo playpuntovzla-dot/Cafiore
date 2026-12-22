@@ -11,6 +11,7 @@ const firebaseConfig = {
 const FIRESTORE_REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 const CATALOG_CACHE_NAME = "cafiore-catalog-cache-v1";
 const CATALOG_CACHE_REQ = "/__cafiore_catalog_snapshot__.json";
+const CUTOUT_CACHE_NAME = "cafiore-cutouts-cache-v1";
 const WHATSAPP_TELEFONO = "584246373485";
 const STORAGE_CART_KEY = "cafiore_carrito_v1";
 const STORAGE_FAV_KEY = "cafiore_favoritas_v1";
@@ -250,6 +251,162 @@ function iconoMasSvg() {
   return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
 }
 
+// Motor asíncrono y cacheado de recorte transparente real (alpha=0):
+// garantiza fondo 100% transparente en todos los iPhone (Safari, WebKit, Reduce Transparency, navegador de IG/WA) y Android sin trabar el scroll.
+const cacheCutoutsMemoria = new Map();
+const colaCutouts = [];
+const enColaCutouts = new Set();
+let procesandoColaCutouts = false;
+
+function claveCutout(prod) {
+  const raw = String(prod.imagen || "");
+  return `${prod.id}_${raw.length}_${raw.slice(-16).replace(/[^a-zA-Z0-9]/g, "")}`;
+}
+
+function obtenerSrcMostrar(prod) {
+  const clave = claveCutout(prod);
+  if (cacheCutoutsMemoria.has(clave)) {
+    return { src: cacheCutoutsMemoria.get(clave), esCutout: true };
+  }
+  encolarCutoutProducto(prod);
+  return { src: sanitizarUrl(prod.imagen), esCutout: false };
+}
+
+function aplicarCutoutEnDOM(prodId, blobUrl) {
+  document.querySelectorAll(`img[data-bag-img="${CSS.escape(prodId)}"]`).forEach((img) => {
+    img.src = blobUrl;
+    img.dataset.cutout = "1";
+  });
+}
+
+function encolarCutoutProducto(prod) {
+  if (!prod || !prod.id || !prod.imagen) return;
+  const clave = claveCutout(prod);
+  if (cacheCutoutsMemoria.has(clave) || enColaCutouts.has(clave)) return;
+  enColaCutouts.add(clave);
+  colaCutouts.push({ prod, clave });
+  if (!procesandoColaCutouts) {
+    procesarColaCutouts();
+  }
+}
+
+function crearBlobCutoutSuave(srcUrl, esBolsoBlanco = false) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (!srcUrl.startsWith("data:")) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onload = () => {
+      try {
+        const nw = img.naturalWidth || 400;
+        const nh = img.naturalHeight || 400;
+        const maxSide = 420;
+        const scale = Math.min(1, maxSide / Math.max(nw, nh));
+        const w = Math.max(1, Math.round(nw * scale));
+        const h = Math.max(1, Math.round(nh * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const total = w * h;
+
+        const minCorte = esBolsoBlanco ? 247 : 236;
+        const minPluma = esBolsoBlanco ? 240 : 220;
+        const maxDiffCorte = esBolsoBlanco ? 6 : 14;
+        const maxDiffPluma = esBolsoBlanco ? 8 : 16;
+        const rangoPluma = Math.max(1, minCorte - minPluma);
+
+        for (let idx = 0; idx < total; idx++) {
+          const p = idx * 4;
+          const aOrig = data[p + 3];
+          if (aOrig === 0) continue;
+          const r = data[p];
+          const g = data[p + 1];
+          const b = data[p + 2];
+          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const diff = maxC - minC;
+
+          if (minC > minCorte && diff < maxDiffCorte) {
+            data[p + 3] = 0;
+          } else if (minC > minPluma && diff < maxDiffPluma) {
+            const t = (minCorte - minC) / rangoPluma;
+            const dFactor = diff > 10 ? (diff - 10) / 6 : 0;
+            const factor = Math.min(1, Math.max(0, Math.max(t, dFactor)));
+            data[p + 3] = Math.round(aOrig * factor);
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        canvas.toBlob((blob) => resolve(blob || null), "image/png");
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = srcUrl;
+  });
+}
+
+async function procesarColaCutouts() {
+  procesandoColaCutouts = true;
+  let cacheDisk = null;
+  if ("caches" in window) {
+    try {
+      cacheDisk = await caches.open(CUTOUT_CACHE_NAME);
+    } catch {
+      cacheDisk = null;
+    }
+  }
+
+  while (colaCutouts.length > 0) {
+    const { prod, clave } = colaCutouts.shift();
+    const reqKey = `/__cutout__/${clave}.png`;
+
+    // 1) Intentar leer PNG transparente ya recortado desde Cache Storage (0 ms de CPU)
+    if (cacheDisk) {
+      try {
+        const hit = await cacheDisk.match(reqKey);
+        if (hit) {
+          const blob = await hit.blob();
+          const url = URL.createObjectURL(blob);
+          cacheCutoutsMemoria.set(clave, url);
+          aplicarCutoutEnDOM(prod.id, url);
+          continue;
+        }
+      } catch {
+        // Seguir al recorte en canvas
+      }
+    }
+
+    // 2) Ceder un frame al navegador para mantener 60fps en scroll y animaciones
+    await new Promise((r) => setTimeout(r, 18));
+
+    const colorNorm = sinAcentos(prod.color || "");
+    const esBolsoBlanco =
+      colorNorm.includes("blanco") || colorNorm.includes("perla") || colorNorm.includes("marfil");
+    const srcLimpia = sanitizarUrl(prod.imagen);
+    if (!srcLimpia) continue;
+
+    const blob = await crearBlobCutoutSuave(srcLimpia, esBolsoBlanco);
+    if (blob) {
+      if (cacheDisk) {
+        cacheDisk.put(reqKey, new Response(blob, { headers: { "Content-Type": "image/png" } })).catch(() => {});
+      }
+      const url = URL.createObjectURL(blob);
+      cacheCutoutsMemoria.set(clave, url);
+      aplicarCutoutEnDOM(prod.id, url);
+    }
+  }
+
+  procesandoColaCutouts = false;
+}
+
 // Fallbacks limpios de logos
 if (brandLogoImg) {
   brandLogoImg.addEventListener("error", () => {
@@ -319,7 +476,7 @@ document.querySelectorAll("[data-coming-brand]").forEach((btn) => {
   });
 });
 
-// Carrusel orbital del Hero (sin canvas ni recorte píxel a píxel)
+// Carrusel orbital del Hero
 function renderOrbitBags() {
   if (!heroOrbitStage) return;
   heroOrbitStage.innerHTML = productosCafiore
@@ -327,7 +484,8 @@ function renderOrbitBags() {
       const idEsc = escapeHtml(prod.id);
       const marcaEsc = escapeHtml(prod.marca);
       const nombreEsc = escapeHtml(prod.nombre);
-      const imgEsc = escapeHtml(sanitizarUrl(prod.imagen));
+      const { src, esCutout } = obtenerSrcMostrar(prod);
+      const imgEsc = escapeHtml(src);
       return `
         <div
           class="orbit-bag-slide"
@@ -339,9 +497,9 @@ function renderOrbitBags() {
         >
           <img
             src="${imgEsc}"
+            data-bag-img="${idEsc}"
+            ${esCutout ? 'data-cutout="1"' : ""}
             alt="${marcaEsc} ${nombreEsc}"
-            width="164"
-            height="164"
             decoding="async"
             ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
           />
@@ -410,9 +568,12 @@ function actualizarCollageConCarteras() {
   slots.forEach((imgEl, idx) => {
     if (!imgEl) return;
     const prod = lista[idx % lista.length];
-    const url = sanitizarUrl(prod.imagen);
-    if (url && imgEl.src !== url) {
-      imgEl.src = url;
+    const { src, esCutout } = obtenerSrcMostrar(prod);
+    if (src) {
+      imgEl.src = src;
+      imgEl.dataset.bagImg = prod.id;
+      if (esCutout) imgEl.dataset.cutout = "1";
+      else delete imgEl.dataset.cutout;
       imgEl.alt = `${prod.marca} ${prod.nombre}`;
     }
   });
@@ -740,7 +901,8 @@ function renderProductos() {
       const idEsc = escapeHtml(prod.id);
       const marcaEsc = escapeHtml(prod.marca);
       const nombreEsc = escapeHtml(prod.nombre);
-      const imgEsc = escapeHtml(sanitizarUrl(prod.imagen));
+      const { src, esCutout } = obtenerSrcMostrar(prod);
+      const imgEsc = escapeHtml(src);
 
       return `
         <article class="chic-card ${agotada ? "is-sold-out" : ""}">
@@ -756,6 +918,8 @@ function renderProductos() {
             >${iconoCorazonSvg(esFav)}</button>
             <img
               src="${imgEsc}"
+              data-bag-img="${idEsc}"
+              ${esCutout ? 'data-cutout="1"' : ""}
               alt="${marcaEsc} ${nombreEsc}"
               loading="lazy"
               decoding="async"
@@ -891,7 +1055,8 @@ function abrirDetalle(id) {
   const idEsc = escapeHtml(prod.id);
   const marcaEsc = escapeHtml(prod.marca);
   const nombreEsc = escapeHtml(prod.nombre);
-  const imgEsc = escapeHtml(sanitizarUrl(prod.imagen));
+  const { src, esCutout } = obtenerSrcMostrar(prod);
+  const imgEsc = escapeHtml(src);
   const waMsg = encodeURIComponent(
     `Hola Cafiore, me interesa la cartera ${prod.marca} - ${prod.nombre} (${formatoPrecio(prod.precio)}). ¿Sigue disponible?`
   );
@@ -899,7 +1064,7 @@ function abrirDetalle(id) {
   modalBody.innerHTML = `
     <div class="modal-product-grid">
       <div class="modal-img-frame">
-        <img src="${imgEsc}" alt="${marcaEsc} ${nombreEsc}" decoding="async" />
+        <img src="${imgEsc}" data-bag-img="${idEsc}" ${esCutout ? 'data-cutout="1"' : ""} alt="${marcaEsc} ${nombreEsc}" decoding="async" />
       </div>
       <div class="modal-info">
         <p class="chic-card-brand">${marcaEsc}</p>
@@ -1014,10 +1179,11 @@ function actualizarCarritoUI() {
   cartItemsContainer.innerHTML = carrito
     .map((item) => {
       const idEsc = escapeHtml(item.id);
-      const imgEsc = escapeHtml(sanitizarUrl(item.imagen));
+      const { src, esCutout } = obtenerSrcMostrar(item);
+      const imgEsc = escapeHtml(src);
       return `
         <div class="cart-item">
-          <img src="${imgEsc}" alt="${escapeHtml(item.nombre)}" loading="lazy" decoding="async" />
+          <img src="${imgEsc}" data-bag-img="${idEsc}" ${esCutout ? 'data-cutout="1"' : ""} alt="${escapeHtml(item.nombre)}" loading="lazy" decoding="async" />
           <div class="cart-item-info">
             <h4>${escapeHtml(item.marca)} · ${escapeHtml(item.nombre)} (x${item.cantidad})</h4>
             <span>${formatoPrecio((Number(item.precio) || 0) * item.cantidad)}</span>
@@ -1597,7 +1763,7 @@ if (brandLogoBtn) {
       try {
         if (!adminController) {
           const fb = await iniciarFirebaseTiempoReal();
-          const { initAdmin } = await import("./admin.js");
+          const { initAdmin } = await import("./admin.js?v=20261222c");
           adminController = initAdmin({
             ...fb,
             getProductosFirebase: () => productosFirebase,
